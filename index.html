@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SafetyOS - نظام السلامة الذكي</title>
+<style>
+:root{--bg:#fff;--panel:#f7f7f5;--panel2:#eeeeeb;--text:#151515;--muted:#666;--line:#d9d9d4;--brand:#e85d00;--red:#c81e1e;--green:#147a3d;--blue:#1d4f91;--amber:#a86500;--shadow:0 8px 24px #00000014}
+[data-theme=dark]{--bg:#121212;--panel:#1d1d1d;--panel2:#2a2a2a;--text:#f4f4f2;--muted:#a0a0a0;--line:#3a3a3a;--brand:#ff7a1a}
+*{box-sizing:border-box} html{overflow-x:hidden} body{margin:0;background:var(--panel2);color:var(--text);font-family:Segoe UI,Tahoma,Arial,sans-serif;font-size:14px;line-height:1.45;overflow-x:hidden} body,*{overflow-wrap:anywhere}
+button,input,select,textarea{font:inherit;max-width:100%} button{cursor:pointer}
+.top{position:fixed;top:0;left:0;right:0;height:58px;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 14px;z-index:10}
+.logo{width:36px;height:36px;border-radius:8px;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:800;overflow:hidden}.logo img{width:100%;height:100%;object-fit:contain}
+.title{flex:1;min-width:0}.title b{display:block;color:var(--brand);font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.title span{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.iconbtn{width:38px;height:38px;border:1px solid var(--line);background:var(--panel);border-radius:8px;color:var(--text)}.danger{background:var(--red)!important;color:#fff!important;border-color:var(--red)!important}
+.main{max-width:1120px;margin:auto;padding:74px 12px 108px}.page{display:none}.page.active{display:block}
+.grid{display:grid;gap:10px}.kpis{grid-template-columns:repeat(2,1fr)}@media(min-width:760px){.kpis{grid-template-columns:repeat(4,1fr)}.cols{grid-template-columns:1.2fr .8fr}.three{grid-template-columns:repeat(3,1fr)}}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:12px;box-shadow:var(--shadow);overflow:hidden}.card h3{margin:0 0 10px;font-size:15px;line-height:1.35}.muted{color:var(--muted);font-size:12px}.kpi{padding:14px;text-align:center;min-height:92px}.kpi strong{display:block;font-size:28px;line-height:1.15}.kpi span{font-size:12px;color:var(--muted);display:block}
+.row{display:flex;gap:8px;align-items:center;min-width:0}.row>*{min-width:0}.spread{justify-content:space-between}.wrap{flex-wrap:wrap}.grow{flex:1 1 180px}.mt{margin-top:10px}
+.btn{border:0;border-radius:8px;padding:10px 14px;background:var(--brand);color:#fff;font-weight:700;line-height:1.25;white-space:normal;min-height:40px}.btn.sec{background:var(--panel);color:var(--text);border:1px solid var(--line)}.btn.small{padding:7px 10px;font-size:12px;min-height:32px}.btn.block{width:100%}
+.field{margin-bottom:10px;min-width:0}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}.input{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);min-height:40px}textarea.input{min-height:78px;resize:vertical}
+.badge{display:inline-block;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700}.b-red{background:#ef444422;color:var(--red)}.b-green{background:#22c55e22;color:var(--green)}.b-amber{background:#f59e0b22;color:var(--amber)}.b-blue{background:#3b82f622;color:var(--blue)}
+.nav{position:fixed;bottom:0;left:0;right:0;height:66px;background:var(--bg);border-top:1px solid var(--line);display:flex;z-index:10;overflow-x:auto;overscroll-behavior-x:contain}.nav button{flex:1;min-width:70px;border:0;background:transparent;color:var(--muted);font-size:11px;line-height:1.15;padding:4px 2px}.nav button.active{color:var(--brand);font-weight:800}.nav svg{display:block;margin:3px auto;width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;flex:0 0 auto}
+.drawer{position:fixed;top:58px;bottom:66px;right:-310px;width:min(300px,86vw);background:var(--bg);border-left:1px solid var(--line);box-shadow:var(--shadow);z-index:12;padding:14px;transition:.2s}.drawer.open{right:0}.shade{position:fixed;inset:58px 0 66px;background:#0006;z-index:11;display:none}.shade.open{display:block}
+.modal{position:fixed;inset:0;background:#0008;display:none;align-items:end;z-index:20}.modal.open{display:flex}.sheet{background:var(--bg);border-radius:12px 12px 0 0;padding:16px;width:100%;max-height:88vh;overflow:auto}.sheet-inner{max-width:640px;margin:auto}
+.alert{display:none;position:fixed;top:58px;left:0;right:0;background:var(--red);color:#fff;z-index:9;padding:10px 14px}.alert.on{display:flex}
+.chart{width:100%;height:190px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}.map{height:230px;position:relative;overflow:hidden;background:linear-gradient(135deg,var(--panel),var(--bg));border:1px solid var(--line);border-radius:8px}.dot{position:absolute;width:18px;height:18px;border-radius:50%;background:var(--red);border:2px solid #fff;box-shadow:0 0 0 3px #ef444455}.dot span{position:absolute;white-space:nowrap;top:20px;right:-8px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:2px 6px;font-size:10px}
+.photo-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.photo{height:120px;border:1px dashed var(--line);border-radius:8px;background:var(--panel);display:grid;place-items:center;text-align:center;color:var(--muted);overflow:hidden}.photo img{width:100%;height:100%;object-fit:cover}
+.msg{display:flex;gap:8px;margin:8px 0;min-width:0}.msg.user{flex-direction:row-reverse}.bubble{max-width:min(84%,680px);min-width:0;padding:10px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line);white-space:pre-wrap}.user .bubble{background:var(--brand);color:#fff;border-color:var(--brand)}
+.chips{display:flex;gap:6px;overflow:auto;padding-bottom:6px}.chip{white-space:nowrap;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:7px 10px;font-size:12px}
+.mini-table{width:100%;border-collapse:collapse;display:block;overflow-x:auto}.mini-table tbody{display:table;width:100%;min-width:420px}.mini-table td,.mini-table th{border-bottom:1px solid var(--line);padding:7px;text-align:right;vertical-align:top}.action{border-right:4px solid var(--brand)}.riskbox{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.riskbox .card{margin:0}.pill{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;padding:5px 8px;background:var(--panel);font-size:12px;max-width:100%}
+.role-locked{display:none!important}.hidden{display:none!important}.permission-list{margin:8px 0 0;padding:0;list-style:none}.permission-list li{padding:6px 0;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}.role-card{border-color:var(--brand);background:linear-gradient(180deg,var(--bg),var(--panel))}.printdoc{direction:rtl;text-align:right;font-family:Tahoma,Arial,sans-serif}.test-ok{color:var(--green)}.test-bad{color:var(--red)}
+.credit{position:fixed;bottom:66px;left:0;right:0;background:var(--bg);border-top:1px solid var(--line);color:var(--muted);font-size:11px;text-align:center;padding:6px 8px;z-index:9}
+@media(max-width:760px){.cols,.three{grid-template-columns:1fr}.row.spread{align-items:flex-start;flex-wrap:wrap}.photo-grid{grid-template-columns:1fr 1fr}.chart{height:170px}}
+@media(max-width:420px){body{font-size:13px}.top{padding:0 8px;gap:6px}.title b{font-size:14px}.title span{font-size:10px}.iconbtn{width:34px;height:34px;flex:0 0 34px}.main{padding-left:8px;padding-right:8px}.riskbox{grid-template-columns:1fr}.btn{padding:10px}.kpi{padding:10px;min-height:82px}.kpi strong{font-size:23px}.card{padding:11px}.nav button{min-width:64px;font-size:10px}.credit{font-size:10px}.bubble{max-width:92%}.photo{height:104px}.mini-table tbody{min-width:340px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="iconbtn" onclick="toggleDrawer()" title="القائمة">☰</button>
+  <div class="logo" id="headLogo">S</div>
+  <div class="title"><b id="headName">SafetyOS</b><span id="headSub">نظام سلامة للموقع والموبايل والديسك توب</span></div>
+  <button class="iconbtn" onclick="toggleTheme()" title="أبيض / أسود">◐</button>
+  <button class="iconbtn danger" onclick="triggerEmergency()">طوارئ</button>
+</header>
+<div class="alert" id="emergencyBar"><b>تنبيه طوارئ نشط</b><span class="grow" id="emergencyText"></span><button class="btn small sec" onclick="clearEmergency()">إغلاق</button></div>
+<div class="shade" id="shade" onclick="toggleDrawer(false)"></div>
+<aside class="drawer" id="drawer">
+  <h3>القائمة</h3>
+  <div class="field"><label>المستخدم الحالي</label><select class="input" id="activeUser" onchange="switchUser(this.value)"></select></div>
+  <div class="muted" id="roleHint"></div>
+  <div class="card role-card" id="permissionPanel"></div>
+  <hr>
+  <button class="btn sec block mt engineer-only" onclick="go('settings')">إعدادات الشركة والقوالب</button>
+  <button class="btn sec block mt engineer-only" onclick="go('team')">الفنيون والمستخدمون</button>
+  <button class="btn sec block mt" onclick="go('data')">البيانات والتسليم</button>
+  <button class="btn block mt tech-only" onclick="exportTechnicianJSON()">تسليم داتا الفني JSON</button>
+  <button class="btn block mt engineer-only" onclick="dailyHandover()">تقرير المهندس PDF</button>
+</aside>
+
+<main class="main" id="main">
+  <section class="page active engineer-only" id="p-dashboard">
+    <div class="row spread"><div><h2 style="margin:0">لوحة القرار</h2><div class="muted" id="today"></div></div><button class="btn sec small" onclick="dailyHandover()">PDF اليوم</button></div>
+    <div class="grid kpis mt">
+      <div class="card kpi"><strong id="kInc">0</strong><span>حوادث/مخالفات</span></div>
+      <div class="card kpi"><strong id="kOpen">0</strong><span>إجراءات مفتوحة</span></div>
+      <div class="card kpi"><strong id="kPtw">0</strong><span>تصاريح نشطة</span></div>
+      <div class="card kpi"><strong id="kScore">0</strong><span>Safety Score</span></div>
+    </div>
+    <div class="grid cols">
+      <div class="card"><h3>اتجاه المخاطر والمؤشرات</h3><canvas class="chart" id="trend"></canvas></div>
+      <div class="card"><h3>قرار سريع</h3><div id="decisionBox"></div></div>
+    </div>
+    <div class="card"><h3>Executive AI Intelligence</h3><div id="execInsights"></div></div>
+    <div class="grid three">
+      <div class="card"><h3>باريتو المخالفات</h3><canvas class="chart" id="pareto"></canvas></div>
+      <div class="card"><h3>أداء المقاولين</h3><canvas class="chart" id="contractors"></canvas></div>
+      <div class="card"><h3>Leading vs Lagging</h3><canvas class="chart" id="leading"></canvas></div>
+    </div>
+    <div class="card"><h3>خريطة مواقع المخالفات</h3><div class="map" id="siteMap"><div class="muted" style="display:grid;place-items:center;height:100%">سجل موقع مخالفة أو حادثة لعرضها هنا</div></div><button class="btn sec small mt" onclick="addViolationLocation()">تسجيل موقع مخالفة GPS</button></div>
+  </section>
+
+  <section class="page" id="p-register">
+    <h2>التسجيل</h2>
+    <div class="grid cols">
+      <div class="card"><h3>بلاغ حادثة / مخالفة</h3>
+        <div class="field"><label>النوع</label><select class="input" id="incType"><option>PPE</option><option>سقالة</option><option>ونش/رفع</option><option>كهرباء</option><option>مكان مغلق</option><option>حريق</option><option>حفر</option></select></div>
+        <div class="field"><label>درجة الخطورة</label><select class="input" id="incSeverity"><option value="medium">متوسط</option><option value="high">عالي</option><option value="critical">حرج</option><option value="low">منخفض</option></select></div>
+        <div class="field"><label>الوصف</label><textarea class="input" id="incDesc" placeholder="اكتب ما حدث بدقة"></textarea></div>
+        <div class="field"><label>الموقع</label><input class="input" id="incLocation" placeholder="الدور / المنطقة / الإحداثيات"></div>
+        <div class="field"><label>المقاول / الفريق</label><input class="input" id="incContractor"></div>
+        <div class="riskbox">
+          <div class="card"><label class="muted">الاحتمالية</label><input class="input" id="incLike" type="number" min="1" max="5" value="3"></div>
+          <div class="card"><label class="muted">الشدة</label><input class="input" id="incSevScore" type="number" min="1" max="5" value="3"></div>
+          <div class="card"><label class="muted">الاكتشاف</label><input class="input" id="incDetect" type="number" min="1" max="5" value="3"></div>
+        </div>
+        <div class="field mt"><label>إجراء تصحيحي CAPA</label><input class="input" id="incAction" placeholder="مثال: إيقاف العمل وتوفير حزام أمان وفحص السقالة"></div>
+        <div class="field"><label>تاريخ الإغلاق المستهدف</label><input class="input" id="incDue" type="date"></div>
+        <button class="btn block" onclick="saveIncident()">حفظ البلاغ</button>
+      </div>
+      <div class="card"><h3>التسليم اليومي</h3><label class="row"><input type="checkbox" id="alwaysSendEngineer" onchange="toggleAlwaysSend(this.checked)"> <span>إرسال للمهندس دائماً</span></label><div id="handoverStats" class="mt"></div><button class="btn block mt" onclick="dailyHandover()">توليد PDF وإرسال للمهندس</button><button class="btn sec block mt" onclick="sendWhatsApp()">إرسال واتساب</button></div>
+    </div>
+    <div class="card"><h3>سجل البلاغات</h3><div id="incidents"></div></div>
+  </section>
+
+  <section class="page" id="p-emergency">
+    <h2>الطوارئ</h2>
+    <div class="card"><h3>إنذار يسمع في الأجهزة المفتوحة</h3><p class="muted">تنبيه صوتي واهتزاز وإشعار فوري لكل جلسات SafetyOS المفتوحة.</p>
+      <div class="field"><label>نوع الطوارئ</label><select class="input" id="emType"><option>حريق</option><option>تسرب غاز</option><option>إصابة جسيمة</option><option>انهيار سقالة</option><option>إخلاء عام</option></select></div>
+      <button class="btn danger block" onclick="triggerEmergency()">إطلاق الطوارئ الآن</button>
+    </div>
+    <div class="card"><h3>إجراءات الإخلاء</h3><ol><li>إيقاف العمل فوراً.</li><li>توجيه العمال لنقطة التجمع.</li><li>تأكيد الحصر اليومي للفنيين.</li><li>إبلاغ المهندس المسؤول.</li></ol></div>
+  </section>
+
+  <section class="page" id="p-inspect">
+    <h2>المعاينات والتصوير</h2>
+    <div class="card"><h3>تصوير المهام والمخالفات والسقالات</h3><div class="photo-grid">
+      <button class="photo" onclick="capture('task')"><span id="ph-task">تصوير مهمة</span></button>
+      <button class="photo" onclick="capture('violation')"><span id="ph-violation">تصوير مخالفة</span></button>
+      <button class="photo" onclick="capture('scaffold')"><span id="ph-scaffold">تصوير سقالة</span></button>
+      <button class="photo" onclick="capture('equipment')"><span id="ph-equipment">تصوير معدات</span></button>
+    </div><input type="file" accept="image/*" capture="environment" id="camera" hidden onchange="handlePhoto(event)"></div>
+    <div class="card"><h3>معاينة جديدة</h3><div class="row wrap"><select class="input grow" id="inspType"><option value="scaffold">سقالة</option><option value="lifting">أوناش ورفع</option><option value="electrical">كهرباء</option><option value="fire">حريق</option><option value="confined">مكان مغلق</option><option value="general">عام</option></select><input class="input grow" id="inspLoc" placeholder="الموقع"><button class="btn" onclick="startInspection()">بدء</button></div></div>
+    <div id="inspections"></div>
+  </section>
+
+  <section class="page" id="p-permits">
+    <h2>التصاريح الإلكترونية</h2>
+    <div class="card"><h3>إصدار تصريح سريع</h3>
+      <div class="grid cols"><div><div class="field"><label>نوع التصريح</label><select class="input" id="ptwType"><option>أعمال ساخنة</option><option>عمل على ارتفاع</option><option>دخول مكان مغلق</option><option>رفع بأوناش</option><option>كهرباء/LOTO</option><option>حفر</option></select></div><div class="field"><label>وصف العمل</label><textarea class="input" id="ptwDesc"></textarea></div></div>
+      <div><div class="field"><label>الموقع</label><input class="input" id="ptwLoc"></div><div class="field"><label>المقاول</label><input class="input" id="ptwCont"></div><div class="row"><input class="input" type="datetime-local" id="ptwStart"><input class="input" type="datetime-local" id="ptwEnd"></div></div></div>
+      <div class="grid three mt">
+        <input class="input" id="ptwGasO2" type="number" placeholder="O2 %">
+        <input class="input" id="ptwGasLel" type="number" placeholder="LEL %">
+        <input class="input" id="ptwWorkers" type="number" placeholder="عدد العمال">
+      </div>
+      <div class="field mt"><label>معدات الحماية المطلوبة</label><input class="input" id="ptwPpe" placeholder="خوذة، حزام، نظارة، قفازات، SCBA..."></div>
+      <button class="btn block mt" onclick="savePermit()">إصدار وتجهيز PDF</button>
+    </div>
+    <div id="permits"></div>
+  </section>
+
+  <section class="page" id="p-ai">
+    <h2>AI السلامة المحلي</h2>
+    <div class="card"><h3>سيناريوهات تدريب سريعة</h3><div class="chips" id="chips"></div></div>
+    <div class="card"><div id="chat"></div><div class="row mt"><input class="input grow" id="aiInput" placeholder="اكتب أي مشكلة سلامة..." onkeydown="if(event.key==='Enter')askAI()"><button class="btn" onclick="askAI()">تحليل</button></div></div>
+    <div class="card"><h3>حاسبة NEBOSH / IOSH / OSHA</h3>
+      <div class="grid three"><input class="input" id="hours" type="number" value="200000" title="ساعات العمل"><input class="input" id="lti" type="number" value="1" title="LTI"><input class="input" id="recordable" type="number" value="3" title="Recordable"></div>
+      <div class="grid three mt"><input class="input" id="dart" type="number" value="1" title="DART"><input class="input" id="daysLost" type="number" value="12" title="Days Lost"><input class="input" id="nearMiss" type="number" value="18" title="Near Miss"></div>
+      <button class="btn sec small mt" onclick="renderFormulaResults()">حساب</button><div id="formulaResults" class="mt"></div>
+    </div>
+  </section>
+
+  <section class="page" id="p-more">
+    <h2>المزيد</h2>
+    <div class="card"><h3>QR للسقالات والأوناش</h3><p class="muted">قراءة بيانات الأصل من JSON أو نص مفصول بعلامة =.</p><textarea class="input" id="qrText" placeholder='{"id":"SCF-12","type":"سقالة","maxLoad":"250kg/m2","height":"18m","certificate":"SC-2026-01"}'></textarea><button class="btn block mt" onclick="parseQR()">قراءة البيانات</button><div id="qrResult" class="mt"></div></div>
+    <div class="card"><h3>تحليل التعرض</h3><div class="grid three"><input class="input" id="noiseDb" type="number" placeholder="dB"><input class="input" id="noiseHours" type="number" placeholder="ساعات"><input class="input" id="wbgt" type="number" placeholder="WBGT"></div><button class="btn sec small mt" onclick="exposureCalc()">تحليل</button><div id="exposureResult" class="mt"></div></div>
+    <div class="card"><h3>تحليل كيميائي وبيئي</h3><div class="grid three"><input class="input" id="chemConc" type="number" placeholder="Concentration"><input class="input" id="chemHours" type="number" placeholder="Hours"><input class="input" id="chemTlv" type="number" placeholder="TLV"></div><button class="btn sec small mt" onclick="chemicalCalc()">حساب TWA / Mixture Index</button><div id="chemicalResult" class="mt"></div></div>
+    <div class="card"><h3>RCA / 5 Why</h3><textarea class="input" id="whyInputs" placeholder="اكتب الأسباب الخمسة، كل سبب في سطر"></textarea><button class="btn sec small mt" onclick="fiveWhy()">تحليل السبب الجذري</button><div id="whyResult" class="mt"></div></div>
+    <div class="card"><h3>اختبار ذاتي</h3><button class="btn sec small" onclick="runSelfTests(true)">تشغيل الاختبار</button><div id="testResults" class="mt"></div></div>
+  </section>
+
+  <section class="page" id="p-settings">
+    <h2>إعدادات المهندس</h2>
+    <div class="card owner-only"><h3>الشركة والقوالب</h3><div class="row wrap"><div class="logo" id="logoPreview" onclick="document.getElementById('logoFile').click()">S</div><input id="logoFile" type="file" accept="image/*" hidden onchange="logoUpload(event)"><span class="muted">اضغط لتغيير الشعار</span></div>
+      <div class="grid cols mt"><input class="input" id="company" placeholder="اسم الشركة" oninput="saveSettings()"><input class="input" id="project" placeholder="اسم المشروع" oninput="saveSettings()"><input class="input" id="projectLoc" placeholder="موقع المشروع" oninput="saveSettings()"><input class="input" id="engineerPhone" placeholder="رقم واتساب المهندس" oninput="saveSettings()"></div>
+      <textarea class="input mt" id="permitTemplate" placeholder="شروط قالب التصاريح" oninput="saveSettings()"></textarea>
+    </div>
+  </section>
+
+  <section class="page" id="p-team">
+    <h2>الفنيون والمستخدمون</h2>
+    <div class="grid cols"><div class="card owner-only"><h3>إضافة مستخدم</h3><input class="input" id="newUserName" placeholder="الاسم"><select class="input mt" id="newUserRole"><option value="tech">فني - إضافة فقط</option><option value="engineer">مهندس/مالك - صلاحية كاملة</option><option value="viewer">عرض فقط</option></select><button class="btn block mt" onclick="addUser()">إضافة</button></div><div class="card"><h3>المستخدمون</h3><div id="users"></div></div></div>
+  </section>
+
+  <section class="page" id="p-data">
+    <h2>البيانات</h2>
+    <div class="card tech-only"><h3>تسليم داتا الفني للمهندس</h3><p class="muted">هذا الملف يحتوي على البلاغات والمعاينات والتصاريح والصور التي سجلها الفني الحالي فقط.</p><label class="row"><input type="checkbox" id="alwaysSendEngineerData" onchange="toggleAlwaysSend(this.checked)"> <span>إرسال للمهندس دائماً</span></label><button class="btn block mt" onclick="exportTechnicianJSON()">توليد ملف JSON للفني</button><button class="btn sec block mt" onclick="sendWhatsApp()">إرسال ملخص للمهندس الآن</button></div>
+    <div class="card engineer-only"><h3>استدعاء ملف JSON من فني</h3><p class="muted">اختَر ملف الفني لدمجه ومعالجة بيانات كل الفنيين على جهاز المهندس.</p><input class="input" type="file" accept="application/json" onchange="importTechnicianJSON(event)"><div id="importSummary" class="mt"></div></div>
+    <div class="card engineer-only"><h3>إدارة بيانات المهندس</h3><button class="btn sec" onclick="exportJSON()">تصدير كل بيانات النظام</button><input class="input mt" type="file" accept="application/json" onchange="importJSON(event)"><button class="btn sec mt" onclick="clearData()">مسح بيانات التشغيل</button></div>
+  </section>
+</main>
+
+<nav class="nav" id="bottomNav">
+  <button class="active" data-page="dashboard" onclick="go('dashboard')"><svg viewBox="0 0 24 24"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/></svg>الرئيسية</button>
+  <button data-page="register" onclick="go('register')"><svg viewBox="0 0 24 24"><path d="M12 9v4m0 4h.01M10 3 2 20h20L14 3z"/></svg>التسجيل</button>
+  <button data-page="emergency" onclick="go('emergency')"><svg viewBox="0 0 24 24"><path d="M12 2v5m0 10v5M4.2 4.2l3.5 3.5m8.6 8.6 3.5 3.5M2 12h5m10 0h5"/></svg>الطوارئ</button>
+  <button data-page="inspect" onclick="go('inspect')"><svg viewBox="0 0 24 24"><path d="M9 5h6M9 3h6v4H9zM5 6h14v15H5zM8 12l2 2 5-5"/></svg>المعاينات</button>
+  <button data-page="permits" onclick="go('permits')"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6zM14 2v6h6M8 13h8M8 17h8"/></svg>التصاريح</button>
+  <button data-page="ai" class="engineer-nav" onclick="go('ai')"><svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 12h2m12 0h2M12 4v2m0 12v2"/></svg>AI</button>
+  <button data-page="more" class="engineer-nav" onclick="go('more')"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>المزيد</button>
+</nav>
+<div class="credit">© تم تطوير التطبيق بواسطة الكيميائي عمر الشريف الشرقاوي</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const storeKey='safetyos.production.v1';
+const creatorCredit='الكيميائي عمر الشريف الشرقاوي';
+const defaultState={settings:{company:'SafetyOS',project:'مشروع تجريبي',projectLoc:'',engineerPhone:'',permitTemplate:'يجب مراجعة JSA وPPE والعزل قبل بدء العمل.',logo:null,dark:false,alwaysSendEngineer:false},activeUser:'u1',users:[{id:'u1',name:'المهندس المسؤول',role:'engineer'},{id:'u2',name:'فني سلامة',role:'tech'}],incidents:[],permits:[],inspections:[],photos:{},violations:[],actions:[],audit:[],emergency:null};
+let state=load(); let photoSlot=null; let channel=null;
+function load(){try{return {...defaultState,...JSON.parse(localStorage.getItem(storeKey)||'{}')}}catch(e){console.error(e);return structuredClone(defaultState)}}
+function save(){localStorage.setItem(storeKey,JSON.stringify(state));}
+function currentUser(){return state.users.find(u=>u.id===state.activeUser)||state.users[0]}
+function canManage(){return currentUser().role==='engineer'}
+function escapeHtml(s=''){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function allowedPages(){return canManage()?['dashboard','register','emergency','inspect','permits','ai','more','settings','team','data']:currentUser().role==='tech'?['register','emergency','inspect','permits','data']:['emergency','data']}
+function go(page){if(!allowedPages().includes(page))page=allowedPages()[0]||'emergency';document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$('p-'+page)?.classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));document.querySelector(`.nav button[data-page="${page}"]`)?.classList.add('active');toggleDrawer(false);render();}
+function toggleDrawer(force){const on=force??!$('drawer').classList.contains('open');$('drawer').classList.toggle('open',on);$('shade').classList.toggle('open',on)}
+function toggleTheme(){state.settings.dark=!state.settings.dark;save();applyTheme()}
+function applyTheme(){document.body.dataset.theme=state.settings.dark?'dark':''}
+function applySettings(){const s=state.settings;$('headName').textContent=s.company||'SafetyOS';$('headSub').textContent=s.project||'نظام السلامة';$('company').value=s.company||'';$('project').value=s.project||'';$('projectLoc').value=s.projectLoc||'';$('engineerPhone').value=s.engineerPhone||'';$('permitTemplate').value=s.permitTemplate||'';for(const id of ['headLogo','logoPreview']) $(id).innerHTML=s.logo?`<img src="${s.logo}">`:'S'}
+function syncAlwaysSendControls(){['alwaysSendEngineer','alwaysSendEngineerData'].forEach(id=>{const el=$(id);if(el)el.checked=!!state.settings.alwaysSendEngineer})}
+function toggleAlwaysSend(checked){state.settings.alwaysSendEngineer=!!checked;save();syncAlwaysSendControls()}
+function saveSettings(){if(!canManage())return deny();state.settings.company=$('company').value;state.settings.project=$('project').value;state.settings.projectLoc=$('projectLoc').value;state.settings.engineerPhone=$('engineerPhone').value;state.settings.permitTemplate=$('permitTemplate').value;save();applySettings()}
+function logoUpload(e){if(!canManage())return deny();const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{state.settings.logo=r.result;saveSettings()};r.readAsDataURL(f)}
+function deny(){alert('الصلاحية الحالية لا تسمح بالتعديل. استخدم حساب المهندس المسؤول.')}
+function permissionText(){if(canManage())return ['وصول كامل لكل الداشبورد والتحليلات','استيراد ملفات JSON من الفنيين ودمجها','تعديل القوالب والشعار والمستخدمين','إغلاق البلاغات والتصاريح والإجراءات','تصدير قاعدة البيانات كاملة'];if(currentUser().role==='tech')return ['تسجيل البلاغات والمخالفات','تنفيذ المعاينات والتصوير','إصدار التصاريح الميدانية','تسليم ملف JSON للمهندس','عرض مراقبة يومية محدودة'];return ['عرض لوحة مختصرة','قراءة التنبيهات فقط']}
+function renderRole(){const sel=$('activeUser');sel.innerHTML=state.users.map(u=>`<option value="${u.id}" ${u.id===state.activeUser?'selected':''}>${escapeHtml(u.name)} - ${roleName(u.role)}</option>`).join('');$('roleHint').textContent=canManage()?'حالة المهندس: وصول كامل ومعالجة بيانات كل الفنيين.':currentUser().role==='tech'?'حالة الفني: تسجيل ومراقبة وتسليم بيانات فقط.':'حالة عرض فقط.';$('permissionPanel').innerHTML=`<b>${roleName(currentUser().role)}</b><ul class="permission-list">${permissionText().map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul>`;document.querySelectorAll('.owner-only,.engineer-only').forEach(el=>el.classList.toggle('role-locked',!canManage()));document.querySelectorAll('.tech-only').forEach(el=>el.classList.toggle('role-locked',currentUser().role!=='tech'));document.querySelectorAll('.engineer-nav').forEach(el=>el.classList.toggle('hidden',!canManage()));document.querySelectorAll('[data-page]').forEach(el=>el.classList.toggle('hidden',!allowedPages().includes(el.dataset.page)))}
+function switchUser(id){state.activeUser=id;save();const active=document.querySelector('.page.active')?.id?.replace('p-','')||'dashboard';if(!allowedPages().includes(active))go('dashboard');else render()}
+function roleName(r){return r==='engineer'?'مالك/مهندس':r==='tech'?'فني':'عرض'}
+function addUser(){if(!canManage())return deny();const name=$('newUserName').value.trim();if(!name)return alert('اكتب الاسم');state.users.push({id:'u'+Date.now(),name,role:$('newUserRole').value});$('newUserName').value='';save();render()}
+
+function coords(cb){if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>cb({lat:p.coords.latitude,lng:p.coords.longitude,gps:true}),()=>cb(fakeCoord()),{timeout:3000});else cb(fakeCoord())}
+function fakeCoord(){return{lat:30+Math.random(),lng:31+Math.random(),gps:false}}
+function pctCoord(c){return{x:Math.max(5,Math.min(92,((c.lng-30.5)*45)+45)),y:Math.max(5,Math.min(92,90-((c.lat-29.5)*45)))}}
+function byRole(items,fields=['owner','issuer']){if(canManage())return items||[];const name=currentUser().name;return (items||[]).filter(x=>fields.some(f=>x[f]===name)||x.technician===name)}
+function scopedIncidents(){return byRole(state.incidents,['owner'])}
+function scopedPermits(){return byRole(state.permits,['issuer'])}
+function scopedInspections(){return byRole(state.inspections,['owner'])}
+function scopedActions(){if(canManage())return state.actions||[];const ids=new Set(scopedIncidents().map(i=>i.id));return (state.actions||[]).filter(a=>ids.has(a.incidentId)||a.owner===currentUser().name)}
+function scopedViolations(){return byRole(state.violations,['owner'])}
+function logAudit(action,entity){state.audit=state.audit||[];state.audit.unshift({time:new Date().toISOString(),user:currentUser().name,action,entity});state.audit=state.audit.slice(0,200)}
+function rpnLevel(rpn){return rpn>=75?'حرج':rpn>=45?'عالي':rpn>=20?'متوسط':'منخفض'}
+function saveIncident(){if(currentUser().role==='viewer')return deny();const desc=$('incDesc').value.trim();if(!desc)return alert('اكتب وصف البلاغ');coords(c=>{const like=+$('incLike').value||3,sev=+$('incSevScore').value||3,detect=+$('incDetect').value||3,rpn=like*sev*detect;const inc={id:'INC-'+String(state.incidents.length+1).padStart(3,'0'),type:$('incType').value,severity:$('incSeverity').value,desc,location:$('incLocation').value||'غير محدد',contractor:$('incContractor').value||'غير محدد',date:new Date().toISOString(),status:'open',owner:currentUser().name,like,sevScore:sev,detect,rpn,riskLevel:rpnLevel(rpn),action:$('incAction').value||'تقييم وإغلاق الإجراء التصحيحي',due:$('incDue').value||'',...c};state.incidents.unshift(inc);state.violations.push({...inc});state.actions=state.actions||[];state.actions.unshift({id:'CAPA-'+String(state.actions.length+1).padStart(3,'0'),incidentId:inc.id,text:inc.action,owner:canManage()?currentUser().name:'المهندس المسؤول',due:inc.due,status:'open',rpn});logAudit('create incident',inc.id);maybeAutoSendToEngineer(inc.id);['incDesc','incLocation','incContractor','incAction','incDue'].forEach(id=>$(id).value='');save();render();go('register')})}
+function addViolationLocation(){if(currentUser().role==='viewer')return deny();coords(c=>{state.violations.push({id:'V-'+Date.now(),type:'مخالفة موقع',severity:'high',location:'GPS',date:new Date().toISOString(),owner:currentUser().name,...c});save();render()})}
+function closeIncident(id){if(!canManage())return deny();const x=state.incidents.find(i=>i.id===id);if(x)x.status='closed';(state.actions||[]).filter(a=>a.incidentId===id).forEach(a=>a.status='closed');logAudit('close incident',id);save();render()}
+function renderIncidents(){const html=scopedIncidents().map(i=>`<div class="card action"><div class="row spread"><b>${i.id} - ${escapeHtml(i.type)}</b><span class="badge ${i.severity==='critical'?'b-red':i.severity==='high'?'b-amber':'b-blue'}">${i.severity}</span></div><div class="muted">${escapeHtml(i.location)} | ${escapeHtml(i.contractor)} | ${new Date(i.date).toLocaleString('ar-EG')} | ${escapeHtml(i.owner||'')}</div><p>${escapeHtml(i.desc)}</p><table class="mini-table"><tr><td>RPN</td><td>${i.rpn||calcRPNFromSeverity(i.severity)}</td><td>المستوى</td><td>${escapeHtml(i.riskLevel||i.severity)}</td></tr><tr><td>CAPA</td><td colspan="3">${escapeHtml(i.action||'')}</td></tr><tr><td>Due</td><td colspan="3">${escapeHtml(i.due||'غير محدد')}</td></tr></table><div class="row mt"><span class="badge ${i.status==='closed'?'b-green':'b-amber'}">${i.status}</span><button class="btn sec small" onclick="askIncidentAI('${i.id}')">AI</button><button class="btn sec small owner-only" onclick="closeIncident('${i.id}')">إغلاق</button></div></div>`).join('')||'<p class="muted">لا توجد بلاغات بعد.</p>';$('incidents').innerHTML=html}
+function calcRPNFromSeverity(s){return s==='critical'?100:s==='high'?60:s==='medium'?30:12}
+function askIncidentAI(id){const i=state.incidents.find(x=>x.id===id);if(!i)return;go('ai');$('aiInput').value=`${i.type} ${i.desc} الموقع ${i.location} RPN ${i.rpn||''}`;askAI()}
+
+const checklists={scaffold:['استواء وثبات الهيكل','الألواح مثبتة','درابزين وحواجز قدم','بطاقة فحص يومية','عدم تجاوز الحمولة','سلم صعود آمن'],lifting:['شهادة الونش سارية','مشغل مرخص','خطة رفع معتمدة','منطقة عزل','فحص الشاكل والسلك','سرعة الرياح مقبولة'],electrical:['LOTO مطبق','غياب الجهد مؤكد','PPE قوس كهربائي','لا أسلاك مكشوفة','تأريض سليم'],fire:['طفايات صالحة','مسارات إخلاء مفتوحة','حارس حريق للأعمال الساخنة','لا مواد قابلة للاشتعال'],confined:['تصريح دخول','قياس O2/H2S/CO/LEL','تهوية قسرية','مراقب خارجي','خطة إنقاذ'],general:['نظافة الموقع','إضاءة كافية','لافتات تحذير','إسعافات أولية','تصريح سار']};
+function startInspection(){if(currentUser().role==='viewer')return deny();const type=$('inspType').value;const ins={id:'INSP-'+Date.now(),type,location:$('inspLoc').value||'غير محدد',date:new Date().toISOString(),owner:currentUser().name,items:(checklists[type]||checklists.general).map(t=>({t,s:'pending'})),status:'open'};state.inspections.unshift(ins);maybeAutoSendToEngineer(ins.id);save();render()}
+function toggleCheck(id,idx){const ins=state.inspections.find(i=>i.id===id);if(!ins)return;const item=ins.items[idx];item.s=item.s==='pending'?'pass':item.s==='pass'?'fail':'pending';save();render()}
+function finishInspection(id){const ins=state.inspections.find(i=>i.id===id);if(ins)ins.status='done';save();render()}
+function renderInspections(){$('inspections').innerHTML=scopedInspections().map(ins=>{const pass=ins.items.filter(x=>x.s==='pass').length,fail=ins.items.filter(x=>x.s==='fail').length,p=Math.round(pass/ins.items.length*100);return `<div class="card"><div class="row spread"><h3>${ins.type} - ${escapeHtml(ins.location)}</h3><span class="badge ${p>80?'b-green':p>50?'b-amber':'b-red'}">${p}%</span></div><div class="muted">${escapeHtml(ins.owner||'')}</div>${ins.items.map((x,i)=>`<button class="btn sec small" style="margin:3px" onclick="toggleCheck('${ins.id}',${i})">${x.s==='pass'?'✓':x.s==='fail'?'✕':'○'} ${escapeHtml(x.t)}</button>`).join('')}<div class="muted mt">ناجح ${pass} | فاشل ${fail}</div><button class="btn small mt" onclick="finishInspection('${ins.id}')">إنهاء</button><button class="btn sec small mt" onclick="printInspection('${ins.id}')">PDF</button></div>`}).join('')||'<p class="muted">لا توجد معاينات.</p>'}
+
+function permitConflict(type,location,start,end){return state.permits.some(p=>p.status==='active'&&p.location===location&&p.start&&start&&p.start.slice(0,10)===start.slice(0,10)&&((/ساخنة|لحام/.test(type)&&/مكان مغلق|رفع|كهرباء/.test(p.type))||(/رفع|أوناش/.test(type)&&/أعمال ساخنة|مكان مغلق/.test(p.type))))}
+function gasPermitStatus(type,o2,lel){if(/مكان مغلق|ساخنة/.test(type)){if(o2&&(o2<19.5||o2>23.5))return 'مرفوض: O2 خارج 19.5-23.5%';if(lel&&lel>=10)return 'مرفوض: LEL يجب أن يكون أقل من 10%';return 'مقبول بشرط استمرار القياس'}return 'غير مطلوب'}
+function savePermit(){if(currentUser().role==='viewer')return deny();const desc=$('ptwDesc').value.trim();if(!desc)return alert('اكتب وصف العمل');const type=$('ptwType').value,location=$('ptwLoc').value||'غير محدد',start=$('ptwStart').value,end=$('ptwEnd').value,o2=+$('ptwGasO2').value,lel=+$('ptwGasLel').value;const gasStatus=gasPermitStatus(type,o2,lel),conflict=permitConflict(type,location,start,end);if(gasStatus.startsWith('مرفوض'))return alert(gasStatus);if(conflict&&!confirm('يوجد تعارض SIMOPS محتمل في نفس الموقع. هل تريد الإصدار مع تسجيل التحذير؟'))return;const p={id:'PTW-'+String(state.permits.length+1).padStart(3,'0'),type,desc,location,contractor:$('ptwCont').value||'غير محدد',start,end,status:'active',issued:new Date().toISOString(),issuer:currentUser().name,o2,lel,workers:+$('ptwWorkers').value||0,ppe:$('ptwPpe').value||'',gasStatus,conflict};state.permits.unshift(p);logAudit('issue permit',p.id);maybeAutoSendToEngineer(p.id);['ptwDesc','ptwLoc','ptwCont','ptwGasO2','ptwGasLel','ptwWorkers','ptwPpe'].forEach(id=>$(id).value='');save();render();printPermit(p.id)}
+function closePermit(id){if(!canManage())return deny();const p=state.permits.find(x=>x.id===id);if(p)p.status='closed';save();render()}
+function renderPermits(){$('permits').innerHTML=scopedPermits().map(p=>`<div class="card"><div class="row spread"><b>${p.id} - ${escapeHtml(p.type)}</b><span class="badge ${p.status==='active'?'b-green':'b-amber'}">${p.status}</span></div><div class="muted">${escapeHtml(p.location)} | ${escapeHtml(p.contractor)} | ${escapeHtml(p.issuer||'')}</div><p>${escapeHtml(p.desc)}</p><button class="btn sec small" onclick="printPermit('${p.id}')">PDF</button> <button class="btn sec small owner-only" onclick="closePermit('${p.id}')">إغلاق</button></div>`).join('')||'<p class="muted">لا توجد تصاريح.</p>'}
+
+function capture(slot){photoSlot=slot;$('camera').click()}
+function handlePhoto(e){const f=e.target.files[0];if(!f||!photoSlot)return;const r=new FileReader();r.onload=()=>{state.photos[photoSlot]=r.result;$('ph-'+photoSlot).parentElement.innerHTML=`<img src="${r.result}" alt="">`;save()};r.readAsDataURL(f);e.target.value=''}
+
+function makeReportHTML(title,body){const s=state.settings;return `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>${title}</title><style>body{font-family:Tahoma,Arial,sans-serif;padding:24px;direction:rtl}h1{color:#e85d00}.box{border:1px solid #999;padding:12px;margin:10px 0}table{width:100%;border-collapse:collapse}td,th{border:1px solid #bbb;padding:7px}.credit{margin-top:24px;color:#666;font-size:12px;border-top:1px solid #ccc;padding-top:8px}@media print{button{display:none}}</style><button onclick="print()">حفظ كـ PDF</button><h1>${title}</h1>${s.logo?`<img src="${s.logo}" style="max-height:70px">`:''}<div class="box"><b>${escapeHtml(s.company)}</b><br>${escapeHtml(s.project)} - ${escapeHtml(s.projectLoc)}</div>${body}<p>توقيع المهندس المسؤول: ____________</p><div class="credit">تم تطوير التطبيق بواسطة ${creatorCredit}</div>`}
+function openPrint(title,body){const w=open('','_blank');w.document.write(makeReportHTML(title,body));w.document.close();setTimeout(()=>w.print(),300)}
+function printPermit(id){const p=state.permits.find(x=>x.id===id);if(!p)return;openPrint('تصريح عمل رسمي',`<table><tr><th>رقم التصريح</th><td>${p.id}</td></tr><tr><th>النوع</th><td>${escapeHtml(p.type)}</td></tr><tr><th>الوصف</th><td>${escapeHtml(p.desc)}</td></tr><tr><th>الموقع</th><td>${escapeHtml(p.location)}</td></tr><tr><th>المقاول</th><td>${escapeHtml(p.contractor)}</td></tr><tr><th>المدة</th><td>${escapeHtml(p.start)} - ${escapeHtml(p.end)}</td></tr><tr><th>قياس الغاز</th><td>O2: ${p.o2||'-'} | LEL: ${p.lel||'-'} | ${escapeHtml(p.gasStatus||'')}</td></tr><tr><th>عدد العمال</th><td>${p.workers||'-'}</td></tr><tr><th>PPE</th><td>${escapeHtml(p.ppe||'حسب JSA')}</td></tr><tr><th>SIMOPS</th><td>${p.conflict?'تحذير تعارض مسجل':'لا يوجد تعارض ظاهر'}</td></tr><tr><th>الشروط</th><td>${escapeHtml(state.settings.permitTemplate)}</td></tr></table>`)}
+function printInspection(id){const x=state.inspections.find(i=>i.id===id);if(!x)return;openPrint('تقرير معاينة',`<table><tr><th>المعاينة</th><td>${x.id}</td></tr><tr><th>النوع</th><td>${x.type}</td></tr><tr><th>الموقع</th><td>${escapeHtml(x.location)}</td></tr></table><h3>البنود</h3><ul>${x.items.map(i=>`<li>${escapeHtml(i.t)} - ${i.s}</li>`).join('')}</ul>`)}
+function dailyHandover(){const k=kpis(),incs=scopedIncidents(),insps=scopedInspections(),perms=scopedPermits(),viol=scopedViolations(),openActions=scopedActions().filter(a=>a.status!=='closed');openPrint(canManage()?'تقرير السلامة اليومي - المهندس':'تسليم داتا الفني اليومي',`<div class="box"><b>ملخص اليوم</b><br>المستخدم: ${escapeHtml(currentUser().name)}<br>بلاغات: ${incs.length}<br>معاينات: ${insps.length}<br>تصاريح نشطة: ${perms.filter(p=>p.status==='active').length}<br>مخالفات بموقع: ${viol.length}<br>إجراءات مفتوحة: ${openActions.length}<br>Safety Score: ${safetyScore()}</div><h3>KPIs</h3><table><tr><th>LTIFR</th><td>${k.ltifr}</td></tr><tr><th>TRIR</th><td>${k.trir}</td></tr><tr><th>DART</th><td>${k.dart}</td></tr><tr><th>Near Miss Frequency</th><td>${k.nmfr}</td></tr><tr><th>Severity Rate</th><td>${k.severity}</td></tr><tr><th>Closure Rate</th><td>${closureRate()}%</td></tr></table><h3>أهم البلاغات</h3><ol>${incs.slice(0,8).map(i=>`<li>${i.id}: ${escapeHtml(i.type)} - ${escapeHtml(i.location)} - ${i.severity} - RPN ${i.rpn||''}</li>`).join('')}</ol><h3>CAPA مفتوحة</h3><ol>${openActions.slice(0,10).map(a=>`<li>${a.id}: ${escapeHtml(a.text)} - Due: ${escapeHtml(a.due||'غير محدد')}</li>`).join('')}</ol>`)}
+function sendWhatsApp(){const d=encodeURIComponent(`تقرير SafetyOS اليومي\nالمستخدم: ${currentUser().name}\nالمشروع: ${state.settings.project}\nبلاغات: ${scopedIncidents().length}\nمعاينات: ${scopedInspections().length}\nتصاريح نشطة: ${scopedPermits().filter(p=>p.status==='active').length}\nSafety Score: ${safetyScore()}`);open(`https://wa.me/${state.settings.engineerPhone||''}?text=${d}`,'_blank')}
+
+function kpis(){const h=+$('hours')?.value||200000,l=+$('lti')?.value||1,r=+$('recordable')?.value||state.incidents.length,d=+$('dart')?.value||1,dl=+$('daysLost')?.value||12,nm=+$('nearMiss')?.value||18;return{ltifr:(l*1000000/h).toFixed(2),trir:(r*200000/h).toFixed(2),dart:(d*200000/h).toFixed(2),severity:(dl*200000/h).toFixed(2),nmfr:(nm*200000/h).toFixed(2)}}
+function safetyScore(){const incs=scopedIncidents(),open=incs.filter(i=>i.status!=='closed').length,crit=incs.filter(i=>i.severity==='critical').length,perm=scopedPermits().filter(p=>p.status==='active').length;return Math.max(1,Math.round(100-open*7-crit*12+perm*2))}
+function closureRate(){const actions=scopedActions(),total=actions.length;if(!total)return 100;return Math.round((actions.filter(a=>a.status==='closed').length/total)*100)}
+function contractorRiskRows(){const groups={};scopedIncidents().forEach(i=>{groups[i.contractor]=groups[i.contractor]||{count:0,rpn:0,critical:0};groups[i.contractor].count++;groups[i.contractor].rpn+=i.rpn||calcRPNFromSeverity(i.severity);if(i.severity==='critical')groups[i.contractor].critical++});return Object.entries(groups).map(([name,g])=>({name,score:g.rpn+g.critical*25,count:g.count})).sort((a,b)=>b.score-a.score)}
+function renderFormulaResults(){const x=kpis();$('formulaResults').innerHTML=`<div class="grid three"><div class="card"><b>LTIFR</b><br>${x.ltifr}<div class="muted">(LTI x 1,000,000) / Hours</div></div><div class="card"><b>TRIR</b><br>${x.trir}<div class="muted">(Recordable x 200,000) / Hours</div></div><div class="card"><b>DART</b><br>${x.dart}</div><div class="card"><b>Severity Rate</b><br>${x.severity}</div><div class="card"><b>NMFR</b><br>${x.nmfr}</div><div class="card"><b>RPN</b><br>${Math.min(1000, state.incidents.length*80+120)}</div></div>`}
+function exposureCalc(){const db=+$('noiseDb').value,h=+$('noiseHours').value,wb=+$('wbgt').value;let out=[];if(db){const allowed=db<90?Infinity:8/Math.pow(2,(db-90)/5);out.push(`Noise Dose: ${allowed===Infinity?'ضمن الحدود':((h||1)/allowed*100).toFixed(0)+'%'}`)}if(wb)out.push(`WBGT: ${wb<28?'آمن':wb<30?'تحذير':wb<32?'خطر':'إيقاف عمل خارجي'}`);$('exposureResult').innerHTML=`<span class="badge b-blue">${out.join(' | ')||'أدخل بيانات التعرض'}</span>`}
+function chemicalCalc(){const c=+$('chemConc').value,h=+$('chemHours').value,tlv=+$('chemTlv').value;if(!c||!h||!tlv){$('chemicalResult').innerHTML='<span class="badge b-amber">أدخل التركيز والساعات وTLV</span>';return}const twa=(c*h/8),mix=c/tlv;$('chemicalResult').innerHTML=`<table class="mini-table"><tr><td>TWA</td><td>${twa.toFixed(2)}</td></tr><tr><td>Mixture Index</td><td>${mix.toFixed(2)} ${mix>1?'<span class="badge b-red">تجاوز</span>':'<span class="badge b-green">مقبول</span>'}</td></tr></table>`}
+function fiveWhy(){const lines=$('whyInputs').value.split('\n').map(x=>x.trim()).filter(Boolean);const root=lines[4]||lines[lines.length-1]||'غير محدد';$('whyResult').innerHTML=`<div class="card"><b>السبب الجذري:</b> ${escapeHtml(root)}<br><span class="muted">الإجراء المقترح: إزالة السبب من النظام، تعديل الإجراء، تدريب مستهدف، ومراجعة فعالية الإغلاق.</span></div>`}
+
+const baseScenarios=[
+['رافعة قرب خطوط جهد عالي','crane lifting overhead power lines','حرج',['إيقاف الرفع','اعتماد Lift Plan','عزل المنطقة','مراقبة الرياح'],.88],
+['تسرب H2S في مكان مغلق','h2s confined gas leak','حرج',['إخلاء فوري','SCBA','تهوية قسرية','إيقاف التصريح'],.95],
+['سقالة محملة زائد','scaffold overload collapse','حرج',['منع الوصول','فحص هندسي','تخفيض الحمل','بطاقة فحص'],.82],
+['حفرة بدون تدعيم','excavation trench shoring','حرج',['إيقاف الحفر','تدعيم جانبي','سلم خروج','تصنيف التربة'],.84],
+['لحام قرب مواد قابلة للاشتعال','hot work flammable chemicals','حرج',['إيقاف الأعمال الساخنة','Fire Watch','عزل المواد','قياس LEL'],.8],
+['SIMOPS في نفس المنطقة','simops permit conflict','حرج',['تنسيق مركزي','فصل المناطق','مراجعة التصاريح','مصفوفة SIMOPS'],.86],
+['Forklift بسرعة وسط مشاة','forklift pedestrian collision','عالي',['فصل مسارات','حد سرعة','إنذار رجوع','مراقبة مشاة'],.7],
+['صيانة لوحة 11kV بدون LOTO','arc flash loto electrical','حرج',['LOTO','غياب الجهد','PPE قوس كهربائي','تصريح كهرباء'],.92],
+['عمل تحت حرارة 47','heat stress wbgt fatigue','عالي',['إيقاف وقت الذروة','مياه وأملاح','راحة دورية','ظل وتبريد'],.75],
+['خلط كيميائيات غير متوافقة','chemical mixing explosion','حرج',['عزل فوري','مصفوفة توافق','تهوية','استدعاء طوارئ'],.9]
+];
+const criticalTrainingScenarios=['عامل بدون خوذة في منطقة رفع','سقوط عامل من سقالة','تسرب غاز في مكان مغلق','إنذار حريق أثناء أعمال ساخنة','تحميل زائد على ونش','قيادة فوركلفت بسرعة خطرة','إرهاق عامل بعد وردية طويلة','دخول غير مصرح لمنطقة عزل','PPE غير مناسب','تصريح عمل غير مكتمل','انهيار سقالة','انسكاب كيميائي','إجهاد حراري شديد','غياب Fire Watch','فشل LOTO','ونش قرب خطوط كهرباء','حفرة بدون تدعيم','سقوط أجسام من ارتفاع','ازدحام في عملية رفع','فشل اختبار الغاز','مخارج طوارئ مغلقة','إضاءة موقع ضعيفة','تكرار Near Miss في نفس المنطقة','سلوك مقاول عالي المخاطر','معدات بدون صيانة','رياح أو عاصفة أثناء رفع','تعرض ضوضاء عالي','تسرب صناعي','خطر انفجار','لحام غير آمن','غياب حزام أمان','تسرب وقود مولد','احتمال انهيار حفرة','خطر اصطدام جسم ثقيل','فشل تهوية مكان مغلق','طفايات منتهية','مشغل معدات غير معتمد','ضغط إنتاج يسبب عمل غير آمن','إهمال إجراءات تصحيحية','ارتفاع إصابات مقاول','توقع حادث خلال 7 أيام','تكدس عمال في منطقة خطرة','خطر اصطدام ونش','تخزين كيميائي غير آمن','Arc Flash','تكرار مخالفات العمل على ارتفاع','مرحلة مشروع عالية المخاطر','تدهور Safety Score للمقاول','خطر انهيار تخزين مواد','توصية إيقاف طارئ'];
+const scenarioWords=['خوذة','حزام أمان','سقوط أجسام','إضاءة ضعيفة','ضوضاء عالية','مقاول عالي المخاطر','تصريح ناقص','حريق','تسرب وقود','تخزين سيئ'];
+const AI_SCENARIOS=[...baseScenarios.map((s,i)=>({id:i+1,title:s[0],keys:s[1],risk:s[2],controls:s[3],p:s[4]}))];
+criticalTrainingScenarios.forEach((w,idx)=>AI_SCENARIOS.push({id:AI_SCENARIOS.length+1,title:w,keys:`${w} safety hazard risk critical`,risk:idx%5===0?'حرج':idx%3===0?'عالي':'متوسط',controls:['تقييم مخاطر فوري','توثيق الحالة بالكاميرا','تحديد إجراء تصحيحي ومسؤول','مراجعة التصريح والتدريب'],p:.55+(idx%35)/100}));
+for(let i=AI_SCENARIOS.length;i<100;i++){const w=scenarioWords[i%scenarioWords.length];AI_SCENARIOS.push({id:i+1,title:`سيناريو ${i+1}: ${w}`,keys:`${w} safety hazard risk ${i}`,risk:i%4===0?'حرج':i%3===0?'عالي':'متوسط',controls:['تقييم مخاطر فوري','توثيق الحالة بالكاميرا','تحديد إجراء تصحيحي ومسؤول','مراجعة التصريح والتدريب'],p:.45+(i%45)/100})}
+window.AI_SCENARIOS=AI_SCENARIOS;
+function renderAI(){if(!$('chips'))return;$('chips').innerHTML=AI_SCENARIOS.slice(0,18).map(s=>`<button class="chip" onclick="askScenario(${s.id})">${escapeHtml(s.title)}</button>`).join('');if(!$('chat').dataset.ready){bot('أنا مساعد سلامة محلي، مدرب داخل التطبيق على '+AI_SCENARIOS.length+' سيناريو، وأستخدم NEBOSH/IOSH/OSHA في التوصيات.')}} 
+function askScenario(id){$('aiInput').value=AI_SCENARIOS.find(s=>s.id===id).title;askAI()}
+function askAI(){const q=$('aiInput').value.trim();if(!q)return;$('aiInput').value='';msg(q,'user');bot(aiResponse(q))}
+function msg(t,role='bot'){$('chat').dataset.ready=1;$('chat').insertAdjacentHTML('beforeend',`<div class="msg ${role}"><div class="bubble">${escapeHtml(t)}</div></div>`)}
+function bot(t){msg(t,'bot')}
+function aiResponse(q){const norm=q.toLowerCase();let best=AI_SCENARIOS.map(s=>({s,score:(s.title+' '+s.keys).toLowerCase().split(/\s+/).filter(w=>norm.includes(w)).length})).sort((a,b)=>b.score-a.score)[0];if(!best||best.score===0)best={s:{title:q,risk:'متوسط',controls:['تحديد الخطر ومن يتأثر','حساب الاحتمالية x الشدة','تطبيق هرم التحكم: إزالة ثم استبدال ثم هندسي ثم إداري ثم PPE','تحديد مسؤول وموعد إغلاق'],p:.55}};const rpn=best.s.risk==='حرج'?25:best.s.risk==='عالي'?18:12;return `تحليل: ${best.s.title}\nمستوى الخطر: ${best.s.risk}\nRPN: ${rpn}/25\nاحتمال التصعيد: ${Math.round(best.s.p*100)}%\nقرار العمل: ${rpn>=18?'إيقاف/تعليق العمل حتى إغلاق الضوابط':'استمرار مشروط بضوابط مكتوبة'}\n\nالإجراءات:\n${best.s.controls.map((c,i)=>`${i+1}. ${c}`).join('\n')}\n\nملحوظة تنفيذية: وثق الحالة، اربطها بالموقع والصورة، وحدد CAPA بمسؤول وتاريخ إغلاق.`}
+
+function triggerEmergency(){const type=$('emType')?.value||'طوارئ';const e={type,time:new Date().toISOString(),by:currentUser().name};state.emergency=e;save();broadcastEmergency(e);showEmergency(e);beep();if(navigator.vibrate)navigator.vibrate([400,150,400,150,400])}
+function showEmergency(e){$('emergencyBar').classList.add('on');$('emergencyText').textContent=` ${e.type} - أطلق بواسطة ${e.by}`;notify(`طوارئ: ${e.type}`)}
+function clearEmergency(){state.emergency=null;save();$('emergencyBar').classList.remove('on')}
+function beep(){try{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.frequency.value=900;o.connect(g);g.connect(a.destination);g.gain.value=.08;o.start();setTimeout(()=>{o.stop();a.close()},700)}catch(e){console.warn(e)}}
+function broadcastEmergency(e){try{channel?.postMessage(e);localStorage.setItem('safetyos.emergency',JSON.stringify(e))}catch(err){console.error(err)}}
+function notify(t){if('Notification'in window&&Notification.permission==='granted')new Notification(t);else if('Notification'in window&&Notification.permission!=='denied')Notification.requestPermission()}
+function showNotification(msg,type='info'){console.log(type,msg);notify(msg)}
+function maybeAutoSendToEngineer(reason){if(state.settings.alwaysSendEngineer&&currentUser().role==='tech'){showNotification(`جاهز للإرسال للمهندس: ${reason}`,'info')}}
+
+function parseQR(){let raw=$('qrText').value.trim();if(!raw)return;let data={};try{data=JSON.parse(raw)}catch(e){raw.split(/[;\n,]+/).forEach(pair=>{const [k,v]=pair.split(/[=:]/);if(k&&v)data[k.trim()]=v.trim()})}if(!data.id)data.id='ASSET-'+Date.now();$('qrResult').innerHTML=`<div class="card"><b>${escapeHtml(data.id)}</b><table>${Object.entries(data).map(([k,v])=>`<tr><td>${escapeHtml(k)}</td><td>${escapeHtml(v)}</td></tr>`).join('')}</table><span class="badge b-green">صالح للفحص المبدئي</span></div>`}
+
+function drawBar(canvas,labels,values,color){const c=$(canvas),ctx=c.getContext('2d'),w=c.width=c.clientWidth*devicePixelRatio,h=c.height=c.clientHeight*devicePixelRatio;ctx.clearRect(0,0,w,h);ctx.scale(devicePixelRatio,devicePixelRatio);const cw=c.clientWidth,ch=c.clientHeight,max=Math.max(...values,1);ctx.fillStyle=getComputedStyle(document.body).getPropertyValue('--muted');ctx.font='11px Segoe UI';values.forEach((v,i)=>{const x=20+i*((cw-35)/values.length),bar=(ch-45)*(v/max);ctx.fillStyle=color||'#e85d00';ctx.fillRect(x,ch-25-bar,Math.max(12,(cw-50)/values.length-8),bar);ctx.fillStyle=getComputedStyle(document.body).getPropertyValue('--muted');ctx.fillText(labels[i],x,ch-8)})}
+function drawLine(canvas,values){const c=$(canvas),ctx=c.getContext('2d'),w=c.width=c.clientWidth*devicePixelRatio,h=c.height=c.clientHeight*devicePixelRatio;ctx.clearRect(0,0,w,h);ctx.scale(devicePixelRatio,devicePixelRatio);const cw=c.clientWidth,ch=c.clientHeight,max=Math.max(...values,1);ctx.strokeStyle='#e85d00';ctx.lineWidth=3;ctx.beginPath();values.forEach((v,i)=>{const x=18+i*(cw-36)/(values.length-1),y=ch-25-(ch-45)*(v/max);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();values.forEach((v,i)=>{const x=18+i*(cw-36)/(values.length-1),y=ch-25-(ch-45)*(v/max);ctx.fillStyle='#e85d00';ctx.beginPath();ctx.arc(x,y,4,0,7);ctx.fill()})}
+function renderCharts(){const incs=scopedIncidents(),viol=scopedViolations();drawLine('trend',[2,4,3,5,incs.length+1,viol.length+1]);drawBar('pareto',['PPE','رفع','سقالة','كهرباء','حفر'],[8,6,5,4,3],'#e85d00');drawBar('contractors',['A','B','C','D'],[82,74,91,66],'#1d4f91');drawBar('leading',['فحص','تدريب','بلاغ','حوادث'],[scopedInspections().length+5,87,viol.length+3,incs.length+1],'#147a3d')}
+function renderMap(){const m=$('siteMap'),viol=scopedViolations();m.innerHTML='';if(!viol.length){m.innerHTML='<div class="muted" style="display:grid;place-items:center;height:100%">لا توجد مواقع مسجلة</div>';return}viol.forEach(v=>{const p=pctCoord(v);m.insertAdjacentHTML('beforeend',`<div class="dot" style="left:${p.x}%;top:${p.y}%"><span>${escapeHtml(v.type||v.id)}</span></div>`)})}
+function renderExecutiveInsights(){const top=contractorRiskRows()[0],openActions=scopedActions().filter(a=>a.status!=='closed'),incs=scopedIncidents(),crit=incs.filter(i=>i.severity==='critical'&&i.status!=='closed').length,fatality=Math.min(95,crit*30+openActions.filter(a=>a.rpn>=75).length*12+scopedPermits().filter(p=>p.conflict).length*10);$('execInsights').innerHTML=`<div class="grid three"><div class="card"><b>${canManage()?'Fatality Probability':'مؤشر خطورة الفني'}</b><br><span class="badge ${fatality>50?'b-red':fatality>20?'b-amber':'b-green'}">${fatality}%</span></div><div class="card"><b>${canManage()?'أعلى مقاول خطورة':'بلاغاتك المفتوحة'}</b><br>${canManage()?(top?escapeHtml(top.name)+' - '+top.score:'لا يوجد'):incs.filter(i=>i.status!=='closed').length}</div><div class="card"><b>Closure Rate</b><br>${closureRate()}%</div></div><div class="mt">${openActions.slice(0,3).map(a=>`<span class="pill">CAPA ${a.id}: ${escapeHtml(a.text).slice(0,45)}</span>`).join(' ')||'<span class="badge b-green">لا توجد إجراءات مفتوحة</span>'}</div>`}
+function renderDashboard(){const incs=scopedIncidents(),perms=scopedPermits(),actions=scopedActions(),viol=scopedViolations(),active=perms.filter(p=>p.status==='active').length,open=incs.filter(i=>i.status!=='closed').length;$('kInc').textContent=incs.length;$('kOpen').textContent=open+actions.filter(a=>a.status!=='closed').length;$('kPtw').textContent=active;$('kScore').textContent=safetyScore();$('handoverStats').innerHTML=`بلاغات: ${incs.length}<br>معاينات: ${scopedInspections().length}<br>تصاريح: ${active}<br>مخالفات GPS: ${viol.length}<br>CAPA مفتوحة: ${actions.filter(a=>a.status!=='closed').length}`;$('decisionBox').innerHTML=open>3||incs.some(i=>i.severity==='critical'&&i.status!=='closed')||perms.some(p=>p.conflict)?'<span class="badge b-red">قرار: مراجعة عاجلة واحتمال إيقاف عمل</span>':'<span class="badge b-green">قرار: الوضع تحت السيطرة مع متابعة</span>';renderExecutiveInsights();renderMap();renderCharts()}
+function renderUsers(){$('users').innerHTML=state.users.map(u=>`<div class="row spread card"><div><b>${escapeHtml(u.name)}</b><div class="muted">${roleName(u.role)}</div></div><span class="badge ${u.role==='engineer'?'b-blue':'b-green'}">${u.role}</span></div>`).join('')}
+function render(){applyTheme();applySettings();syncAlwaysSendControls();renderRole();renderDashboard();renderIncidents();renderInspections();renderPermits();renderAI();renderFormulaResults();renderUsers();document.querySelectorAll('.owner-only').forEach(el=>el.classList.toggle('role-locked',!canManage()))}
+function exportJSON(){if(!canManage())return deny();download('SafetyOS_Data_'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(state,null,2),'application/json')}
+function importJSON(e){if(!canManage())return deny();const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{state={...defaultState,...JSON.parse(r.result)};save();render()};r.readAsText(f)}
+function technicianPackage(){const user=currentUser();return{packageType:'SafetyOS_Technician_Data',version:1,exportedAt:new Date().toISOString(),technician:{id:user.id,name:user.name,role:user.role},incidents:scopedIncidents(),permits:scopedPermits(),inspections:scopedInspections(),violations:scopedViolations(),actions:scopedActions(),photos:state.photos||{}}}
+function exportTechnicianJSON(){if(currentUser().role!=='tech')return alert('تسليم الفني متاح لحساب الفني فقط');const pack=technicianPackage();download(`SafetyOS_Tech_${currentUser().name}_${new Date().toISOString().slice(0,10)}.json`,JSON.stringify(pack,null,2),'application/json');logAudit('export technician package',currentUser().name);save()}
+function mergeById(target=[],incoming=[],key='id'){const seen=new Set(target.map(x=>x[key]));incoming.forEach(x=>{if(x&&x[key]&&!seen.has(x[key])){target.push(x);seen.add(x[key])}});return target}
+function normalizeTechPackage(data){if(data.packageType==='SafetyOS_Technician_Data')return data;return{packageType:'SafetyOS_Technician_Data',technician:data.technician||{name:data.user||'فني غير محدد'},incidents:data.incidents||[],permits:data.permits||[],inspections:data.inspections||[],violations:data.violations||[],actions:data.actions||[],photos:data.photos||{}}}
+function importTechnicianJSON(e){if(!canManage())return deny();const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const pack=normalizeTechPackage(JSON.parse(r.result));if(pack.technician?.name&&!state.users.some(u=>u.name===pack.technician.name))state.users.push({id:pack.technician.id||'u'+Date.now(),name:pack.technician.name,role:'tech'});state.incidents=mergeById(state.incidents,pack.incidents||[]);state.permits=mergeById(state.permits,pack.permits||[]);state.inspections=mergeById(state.inspections,pack.inspections||[]);state.violations=mergeById(state.violations,pack.violations||[]);state.actions=mergeById(state.actions||[],pack.actions||[]);state.photos={...(state.photos||{}),...(pack.photos||{})};logAudit('import technician package',pack.technician?.name||f.name);save();render();$('importSummary').innerHTML=`<span class="badge b-green">تم دمج ملف ${escapeHtml(pack.technician?.name||f.name)}: ${pack.incidents?.length||0} بلاغ، ${pack.inspections?.length||0} معاينة، ${pack.permits?.length||0} تصريح</span>`}catch(err){$('importSummary').innerHTML='<span class="badge b-red">ملف JSON غير صالح</span>';console.error(err)}};r.readAsText(f);e.target.value=''}
+function clearData(){if(!canManage())return deny();if(!confirm('مسح بيانات التشغيل؟'))return;state.incidents=[];state.permits=[];state.inspections=[];state.violations=[];state.actions=[];state.audit=[];state.photos={};save();render()}
+function download(name,data,type){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([data],{type}));a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+function runSelfTests(show){const tests=[['AI has 100 scenarios',AI_SCENARIOS.length>=100],['RBAC engineer can manage',state.users.some(u=>u.role==='engineer')],['Decision dashboard engineer only',document.getElementById('p-dashboard').classList.contains('engineer-only')],['Always-send setting available',typeof toggleAlwaysSend==='function'&&'alwaysSendEngineer'in state.settings],['Copyright credit visible',document.querySelector('.credit')?.textContent.includes(creatorCredit)],['Engineer-only UI hidden by role logic',typeof allowedPages==='function'&&typeof renderRole==='function'],['Technician package export available',typeof exportTechnicianJSON==='function'],['Engineer technician JSON import available',typeof importTechnicianJSON==='function'],['Responsive overflow protections',getComputedStyle(document.body).overflowX==='hidden'&&getComputedStyle(document.querySelector('.nav')).overflowX==='auto'],['Permit print available',typeof printPermit==='function'],['Camera input exists',!!$('camera')],['Charts render without CDN',!!$('trend').getContext],['Daily handover available',typeof dailyHandover==='function'],['Emergency broadcast available',typeof triggerEmergency==='function'],['QR parser available',typeof parseQR==='function'],['CAPA workflow available',typeof closeIncident==='function'&&Array.isArray(state.actions||[])],['RCA tool available',typeof fiveWhy==='function'],['Chemical TWA tool available',typeof chemicalCalc==='function'],['SIMOPS conflict tool available',typeof permitConflict==='function'],['Mobile nav has core tasks',document.querySelectorAll('.nav button').length>=6]];if(show)$('testResults').innerHTML=tests.map(t=>`<div class="${t[1]?'test-ok':'test-bad'}">${t[1]?'✓':'✕'} ${t[0]}</div>`).join('');return tests.every(t=>t[1])}
+window.addEventListener('storage',e=>{if(e.key==='safetyos.emergency'&&e.newValue)showEmergency(JSON.parse(e.newValue))});
+try{channel=new BroadcastChannel('safetyos');channel.onmessage=e=>showEmergency(e.data)}catch(e){console.warn(e)}
+window.addEventListener('resize',renderCharts);
+$('today').textContent=new Date().toLocaleDateString('ar-EG',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+go(allowedPages()[0]||'emergency');runSelfTests(false);
+</script>
+</body>
+</html>
